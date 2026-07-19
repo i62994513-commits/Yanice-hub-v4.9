@@ -1,0 +1,316 @@
+-- [[ YANICE HUB V3 - 43 FEATURES BROOKHAVEN ]] --
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+local LocalPlayer = Players.LocalPlayer
+
+if game:GetService("CoreGui"):FindFirstChild("YaniceHubV3") then
+    game:GetService("CoreGui").YaniceHubV3:Destroy()
+end
+
+local flying = false
+local noclip = false
+local espEnabled = false
+local infJump = false
+local houseBypass = false
+local flySpeed = 50
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "YaniceHubV3"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 150, 0, 40)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.1, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+ToggleBtn.Text = "🔮 Yanice Hub v3"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.SourceSansBold
+ToggleBtn.TextSize = 16
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true 
+ToggleBtn.Parent = ScreenGui
+Instance.new("UICorner", ToggleBtn)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 360, 0, 480)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -240)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Title.Text = "🔮 YANICE HUB V3 (43 BOUTONS) 🔮"
+Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+Title.Parent = MainFrame
+
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(1, -20, 1, -65)
+Scroll.Position = UDim2.new(0, 10, 0, 55)
+Scroll.BackgroundTransparency = 1
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 1800) 
+Scroll.ScrollBarThickness = 6
+Scroll.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout", Scroll)
+Layout.Padding = UDim.new(0, 6)
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function createButton(text, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 320, 0, 34)
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Text = text
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextSize = 14
+    btn.Parent = Scroll
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+local cMvt = Color3.fromRGB(45, 60, 110)
+local cVis = Color3.fromRGB(110, 45, 110)
+local cTp = Color3.fromRGB(45, 110, 75)
+local cTroll = Color3.fromRGB(140, 60, 45)
+local cSpecial = Color3.fromRGB(230, 0, 120) 
+local cSys = Color3.fromRGB(70, 70, 80)
+
+--------------------------------------------------------------------------------
+-- LES 43 BOUTONS
+--------------------------------------------------------------------------------
+
+-- BOUTON SPECIAL (N°1) : BYPASS TOUTES LES MAISONS & GARAGES
+local houseBtn
+houseBtn = createButton("🏡 BYPASS MAISON & GARAGE : OFF", cSpecial, function()
+    houseBypass = not houseBypass
+    houseBtn.Text = houseBypass and "🏡 BYPASS INTEGRAL : ACTIVÉ" or "🏡 BYPASS MAISON & GARAGE : OFF"
+    houseBtn.BackgroundColor3 = houseBypass and Color3.fromRGB(0, 180, 0) or cSpecial
+    
+    if houseBypass then
+        task.spawn(function()
+            while houseBypass do
+                for _, part in pairs(workspace:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        if part.Name:find("Ban") or part.Name:find("Barrier") or part.Name:find("Blocker") then
+                            part.CanCollide = false
+                            part.Transparency = 1
+                        end
+                        if part.Name:find("Door") or part.Name:find("Gate") or part.Name:find("Garage") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+                task.wait(1)
+            end
+        end)
+    end
+end)
+
+-- Mouvements & Physiques (2 à 8)
+createButton("🏃 Vitesse : Course Légère (30)", cMvt, function() LocalPlayer.Character.Humanoid.WalkSpeed = 30 end)
+createButton("⚡ Vitesse : Mode Sonic (120)", cMvt, function() LocalPlayer.Character.Humanoid.WalkSpeed = 120 end)
+createButton("🦘 Saut : Plus Haut (90)", cMvt, function() LocalPlayer.Character.Humanoid.JumpPower = 90 end)
+createButton("🚀 Saut : Extrême (250)", cMvt, function() LocalPlayer.Character.Humanoid.JumpPower = 250 end)
+
+local infJumpBtn
+infJumpBtn = createButton("🌌 Saut Infini : OFF", cMvt, function()
+    infJump = not infJump
+    infJumpBtn.Text = infJump and "🌌 Saut Infini : ON" or "🌌 Saut Infini : OFF"
+    infJumpBtn.BackgroundColor3 = infJump and Color3.fromRGB(0, 150, 0) or cMvt
+end)
+UserInputService.JumpRequest:Connect(function()
+    if infJump and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+
+-- Vol (7)
+local flyBtn
+flyBtn = createButton("✈️ Vrai Vol (Fly) : OFF", cMvt, function()
+    flying = not flying
+    flyBtn.Text = flying and "✈️ Vrai Vol : ON" or "✈️ Vrai Vol : OFF"
+    flyBtn.BackgroundColor3 = flying and Color3.fromRGB(0, 150, 0) or cMvt
+    
+    if flying then
+        local char = LocalPlayer.Character
+        local hrp = char:WaitForChild("HumanoidRootPart")
+        task.spawn(function()
+            local bv = Instance.new("BodyVelocity", hrp)
+            local bg = Instance.new("BodyGyro", hrp)
+            bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+            bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+            while flying and char and hrp do
+                local cam = workspace.CurrentCamera
+                local dir = Vector3.zero
+                if UserInputService:IsKeyDown(Enum.KeyCode.Z) then dir = dir + cam.CFrame.LookVector end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir = dir - cam.CFrame.LookVector end
+                if UserInputService:IsKeyDown(Enum.KeyCode.Q) then dir = dir - cam.CFrame.RightVector end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir = dir + cam.CFrame.RightVector end
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.new(0, 1, 0) end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then dir = dir - Vector3.new(0, 1, 0) end
+                bv.Velocity = dir.Magnitude > 0 and dir.Unit * flySpeed or Vector3.new(0, 0.1, 0)
+                bg.CFrame = cam.CFrame
+                task.wait()
+            end
+            bv:Destroy()
+            bg:Destroy()
+        end)
+    end
+end)
+
+-- Noclip (8)
+local noclipBtn
+noclipBtn = createButton("🧱 Noclip (Passer les murs) : OFF", cMvt, function()
+    noclip = not noclip
+    noclipBtn.Text = noclip and "🧱 Noclip : ON" or "🧱 Noclip : OFF"
+    noclipBtn.BackgroundColor3 = noclip and Color3.fromRGB(0, 150, 0) or cMvt
+end)
+RunService.Stepped:Connect(function()
+    if (noclip or houseBypass) and LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+end)
+
+-- Vision & Caméra (9 à 14)
+local espBtn
+espBtn = createButton("👁️ Vision X (Vrai ESP) : OFF", cVis, function()
+    espEnabled = not espEnabled
+    espBtn.Text = espEnabled and "👁️ Vision X : ON" or "👁️ Vision X : OFF"
+    espBtn.BackgroundColor3 = espEnabled and Color3.fromRGB(0, 150, 0) or cVis
+    
+    local function makeESP(p)
+        if p ~= LocalPlayer and p.Character then
+            for _, v in pairs(p.Character:GetChildren()) do
+                if v:IsA("BasePart") and not v:FindFirstChild("YaniceBox") then
+                    local box = Instance.new("BoxHandleAdornment")
+                    box.Name = "YaniceBox"
+                    box.Size = v.Size + Vector3.new(0.1, 0.1, 0.1)
+                    box.Adornee = v
+                    box.AlwaysOnTop = true
+                    box.ZIndex = 5
+                    box.Color3 = Color3.fromRGB(0, 255, 255)
+                    box.Transparency = 0.5
+                    box.Parent = v
+                end
+            end
+        end
+    end
+    if espEnabled then
+        for _, p in pairs(Players:GetPlayers()) do makeESP(p) end
+    else
+        for _, p in pairs(Players:GetPlayers()) do
+            if p.Character then
+                for _, part in pairs(p.Character:GetDescendants()) do
+                    if part.Name == "YaniceBox" then part:Destroy() end
+                end
+            end
+        end
+    end
+end)
+
+createButton("🎥 Caméra : FOV Large (120)", cVis, function() workspace.CurrentCamera.FieldOfView = 120 end)
+createButton("📷 Caméra : FOV Normal (70)", cVis, function() workspace.CurrentCamera.FieldOfView = 70 end)
+createButton("☀️ Temps : Midi permanent", cVis, function() game:GetService("Lighting").ClockTime = 12 end)
+createButton("🌙 Temps : Minuit permanent", cVis, function() game:GetService("Lighting").ClockTime = 0 end)
+createButton("💡 Vision Nocturne (FullBright)", cVis, function() game:GetService("Lighting").Brightness = 3 game:GetService("Lighting").GlobalShadows = false end)
+
+-- Téléportations (15 à 26)
+createButton("🏡 TP : Spawn Principal", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(0, 5, 0) end)
+createButton("🏦 TP : Intérieur de la Banque", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-22, 10, 24) end)
+createButton("🚓 TP : Commissariat de Police", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-15, 10, -80) end)
+createButton("🏥 TP : Hôpital", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(62, 12, 28) end)
+createButton("🎒 TP : École", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-65, 10, -40) end)
+createButton("🍕 TP : Restaurant / Pizzeria", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-42, 10, 60) end)
+createButton("🏪 TP : Épicerie / Magasin", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-95, 10, 15) end)
+createButton("⛽ TP : Station-service", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(85, 10, -5) end)
+createButton("🎬 TP : Cinéma", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(35, 10, -60) end)
+createButton("⛲ TP : Fontaine Centrale", cTp, function() LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(12, 5, -20) end)
+createButton("🎲 TP : Sur un joueur au hasard", cTp, function()
+    local plrs = Players:GetPlayers()
+    local r = plrs[math.random(1, #plrs)]
+    if r ~= LocalPlayer and r.Character then LocalPlayer.Character.HumanoidRootPart.CFrame = r.Character.HumanoidRootPart.CFrame end
+end)
+createButton("⚡ Augmenter vitesse de Vol (+20)", cTp, function() flySpeed = flySpeed + 20 end)
+
+-- Fun / Troll / Environnement (27 à 37)
+createButton("🤸 Mode Ragdoll (Poupée)", cTroll, function() LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Physics) end)
+createButton("💀 Se Suicider (Reset)", cTroll, function() LocalPlayer.Character.Humanoid.Health = 0 end)
+createButton("👕 Devenir tout Noir", cTroll, function()
+    for _, v in pairs(LocalPlayer.Character:GetDescendants()) do
+        if v:IsA("BasePart") then v.Color = Color3.fromRGB(0,0,0) end
+        if v:IsA("Clothing") or v:IsA("ShirtGraphic") then v:Destroy() end
+    end
+end)
+createButton("👶 Réduire taille caméra (Troll view)", cTroll, function() workspace.CurrentCamera.CameraSubject = LocalPlayer.Character.Head end)
+createButton("🎈 Gravité : Faible (Lune)", cTroll, function() workspace.Gravity = 40 end)
+createButton("🪐 Gravité : Normale", cTroll, function() workspace.Gravity = 196.2 end)
+createButton("🔲 Désactiver le ciel (Anti-Lag)", cTroll, function() if workspace:FindFirstChildOfClass("Sky") then workspace:FindFirstChildOfClass("Sky"):Destroy() end end)
+createButton("🗑️ Supprimer textures (Boost FPS)", cTroll, function() for _, v in pairs(workspace:GetDescendants()) do if v:IsA("Texture") or v:IsA("Decal") then v:Destroy() end end end)
+createButton("🛑 Freeze le décor (Local)", cTroll, function() for _, v in pairs(workspace:GetDescendants()) do if v:IsA("BasePart") then v.Anchored = true end end end)
+createButton("🥊 Mode Collisions Avancées", cTroll, function() for _, v in pairs(LocalPlayer.Character:GetChildren()) do if v:IsA("BasePart") then v.Massless = true end end end)
+
+-- BOUTON N°37 : MODE INVISIBLE (Bypass)
+createButton("👻 Devenir Invisible (Client-side)", cTroll, function()
+    local char = LocalPlayer.Character
+    if char then
+        for _, v in pairs(char:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name ~= "HumanoidRootPart" then
+                v.Transparency = 1
+            elseif v:IsA("Decal") then
+                v:Destroy()
+            end
+        end
+        if char:FindFirstChild("Head") and char.Head:FindFirstChildOfClass("BillboardGui") then
+            char.Head:FindFirstChildOfClass("BillboardGui"):Destroy() -- Cache le pseudo si présent
+        end
+    end
+end)
+
+-- Anti-Kick & Serveurs (38 à 43)
+createButton("🔄 Server Hop (Changer de serveur si Ban/Kick)", cSys, function()
+    local x = game:GetService("HttpService"):JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
+    for _, s in pairs(x.data) do
+        if s.playing < s.maxPlayers and s.id ~= game.JobId then
+            TeleportService:TeleportToPlaceInstance(game.PlaceId, s.id, LocalPlayer)
+            break
+        end
+    end
+end)
+
+createButton("🛡️ Activer l'Anti-Kick Client", cSys, function()
+    local gmt = getrawmetatable(game)
+    setreadonly(gmt, false)
+    local oldNamecall = gmt.__namecall
+    gmt.__namecall = newcclosure(function(self, ...)
+        local method = getnamecallmethod()
+        if tostring(self) == "LocalPlayer" and (method == "Kick" or method == "kick") then return nil end
+        return oldNamecall(self, ...)
+    end)
+    setreadonly(gmt, true)
+end)
+
+createButton("🔄 Remettre Vitesse Normal (16)", cSys, function() LocalPlayer.Character.Humanoid.WalkSpeed = 16 end)
+createButton("🔄 Remettre Saut Normal (50)", cSys, function() LocalPlayer.Character.Humanoid.JumpPower = 50 end)
+createButton("⚙️ Nettoyer l'interface Hub", cSys, function() MainFrame.Visible = false end)
+createButton("🔄 Relancer complètement le script", cSys, function() ScreenGui:Destroy() end)
+
+--------------------------------------------------------------------------------
+-- OUVERTURE / FERMETURE
+--------------------------------------------------------------------------------
+ToggleBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+    ToggleBtn.Text = MainFrame.Visible and "❌ Fermer Menu" or "🔮 Yanice Hub v3"
+end)
